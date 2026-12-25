@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مطبات — خريطة جماعية لجودة الطرق في مصر من حساس موبايلك. من غير مسار شخصي ولا حسابات.">
+  <meta name="theme-color" content="#0b0d0e">
+  <title>مطبات — خريطة طرق مصر من هاتفك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="/" aria-label="مطبات — الرئيسية">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M11 3h10l-2.4 10.5c2.9.8 5.2 3.4 5.6 6.7L26 29H6l1.8-8.8c.4-3.3 2.7-5.9 5.6-6.7L11 3Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 9v3M14.5 18h3M13.5 23h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text"><strong>مطبات</strong><small>Matbat</small></span>
+      </a>
+      <nav class="nav" aria-label="التنقل الرئيسي">
+        <a href="#map">الخريطة</a>
+        <a href="#hotspots">النقاط الساخنة</a>
+        <a href="#feed">آخر البلاغات</a>
+        <a href="#how">إزاي بيشتغل</a>
+      </nav>
+      <a class="gh-link" href="https://github.com/usefmahmud/matbat" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6a4.7 4.7 0 0 1 1.3-3.2 4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.3a11.5 11.5 0 0 1 6 0c2.3-1.6 3.3-1.3 3.3-1.3a4.4 4.4 0 0 1 .1 3.2 4.7 4.7 0 0 1 1.3 3.2c0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> خريطة جماعية · مفتوحة المصدر · بدون مسار شخصي</div>
+          <h1>شوارعنا مش ناعمة.<br><em>خلّينا نعرف فين بالظبط.</em></h1>
+          <p class="lede">افتح الصفحة، ابدأ «رحلة»، وسيب موبايلك يقرأ اهتزاز العربية. أول ما تعدّي على مطب أو حفرة، النقطة بتتسجّل على الخريطة — من غير حسابات ولا تتبّع لمسارك.</p>
+          <div class="hero-actions">
+            <button class="btn primary" id="openTrip" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6.5 17l1.8-9h7.4l1.8 9M9 8l1-3h4l1 3M8.5 13.5h.01M15.5 13.5h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              ابدأ الرحلة
+            </button>
+            <button class="btn ghost" id="addManualHero" type="button">سجّل مطب يدويًا</button>
+          </div>
+          <p class="safety-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9v5M12 16.8v.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> الأمان أولًا: ما تستخدمش الموبايل وإنت بتسوّق — خلي حد معاك يمسكه.</p>
+        </div>
+
+        <div class="trip-card" id="tripCard">
+          <div class="trip-head">
+            <div>
+              <span class="kicker">لوحة الرحلة</span>
+              <h2 id="tripHeadline">جاهز تقرأ اهتزاز الطريق؟</h2>
+            </div>
+            <span class="trip-status" id="tripStatus"><i></i> واقف</span>
+          </div>
+          <div class="trip-metrics">
+            <div><small>السرعة</small><strong id="tripSpeed">—</strong><span>كم/س</span></div>
+            <div><small>دقة GPS</small><strong id="tripAcc">—</strong><span>متر</span></div>
+            <div><small>بلاغات الرحلة</small><strong id="tripCount">٠</strong><span>نقطة</span></div>
+          </div>
+          <div class="trip-meter" id="tripMeter" aria-hidden="true">
+            <span style="--h:18%"></span><span style="--h:32%"></span><span style="--h:24%"></span><span style="--h:58%"></span><span style="--h:30%"></span><span style="--h:44%"></span><span style="--h:22%"></span><span style="--h:66%"></span><span style="--h:36%"></span><span style="--h:50%"></span><span style="--h:28%"></span><span style="--h:40%"></span>
+          </div>
+          <p class="trip-note" id="tripNote">هنطلب إذن الحركة والموقع لما تبدأ. مفيش ميكروفون ولا تسجيل صوت — الموقع بيتستخدم وقت الرحلة بس عشان نربط الاهتزاز بمكانه.</p>
+          <div class="trip-actions">
+            <button class="btn primary wide" id="tripStartBtn" type="button">ابدأ الرحلة</button>
+            <button class="btn danger wide" id="tripStopBtn" type="button" hidden>اقفل الرحلة</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap stats-strip" role="list" aria-label="إحصائيات">
+        <div class="stat" role="listitem"><span>بلاغات</span><strong id="statTotal">—</strong><small>آخر ٣٠ يوم</small></div>
+        <div class="stat" role="listitem"><span>نقاط ساخنة</span><strong id="statHot">—</strong><small>تجمعات متكررة</small></div>
+        <div class="stat" role="listitem"><span>مطبات جامدة</span><strong id="statHigh">—</strong><small>خطيرة / عالية</small></div>
+        <div class="stat" role="listitem"><span>محافظات ظهرت</span><strong id="statGovs">—</strong><small>من ٢٧</small></div>
+      </div>
+    </section>
+
+    <div class="wrap dash">
+      <section id="map" class="section">
+        <div class="section-head">
+          <div>
+            <span class="kicker">الخريطة</span>
+            <h2>فين الشوارع اللي بتوجع؟</h2>
+          </div>
+          <div class="controls">
+            <button class="btn small ghost" id="addManualBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              أضف مطب
+            </button>
+          </div>
+        </div>
+
+        <div class="map-grid">
+          <div class="card map-card">
+            <div class="map-wrap">
+              <div id="mapCanvas" aria-label="خريطة النقاط المسجلة"></div>
+              <div class="map-empty" id="mapEmpty" hidden>
+                <strong>الخريطة لسه ناعمة.</strong>
+                <span>ابدأ رحلة أو سجّل أول مطب يدويًا — وخلّي أول نقطة تظهر.</span>
+                <div class="empty-actions">
+                  <button class="btn small primary" type="button" data-open-trip>ابدأ رحلة</button>
+                  <button class="btn small ghost" type="button" data-add-manual>سجّل يدويًا</button>
+                </div>
+              </div>
+              <div class="map-hint" id="addHint" hidden>اضغط على الخريطة في مكان المطب</div>
+              <div class="map-legend" aria-hidden="true">
+                <span><i class="dot low"></i> خفيف</span>
+                <span><i class="dot medium"></i> متوسط</span>
+                <span><i class="dot high"></i> جامد</span>
+              </div>
+            </div>
+            <div class="map-foot">
+              <span>حجم الدائرة = عدد البلاغات في نفس المنطقة · اللون = أعلى شدة</span>
+              <span id="mapUpdated">—</span>
+            </div>
+          </div>
+
+          <aside class="side-stack">
+            <div class="card sev-card">
+              <div class="card-head"><h3>توزيع الشدة</h3><span class="live-tag"><i></i> مباشر</span></div>
+              <div id="sevBars" class="sev-bars">
+                <p class="muted">مفيش بلاغات لسه.</p>
+              </div>
+            </div>
+            <div class="card feed-card">
+              <div class="card-head"><h3>آخر البلاغات</h3></div>
+              <div id="recentFeed" class="feed-list"><p class="muted">مفيش بلاغات لسه.</p></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="hotspots" class="section">
+        <div class="section-head">
+          <div>
+            <span class="kicker">النقاط الساخنة</span>
+            <h2>أكتر أماكن بتوجع الطريق</h2>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="rank-table">
+              <thead><tr><th>#</th><th>المنطقة</th><th>بلاغات</th><th>أعلى شدة</th><th>آخر بلاغ</th><th>الإحداثيات</th></tr></thead>
+              <tbody id="hotBody"><tr><td colspan="6" class="empty-cell">لسه مفيش تجمعات كفاية.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="table-note">التجمع = بلاغات في نفس المربع التقريبي (~١٣٠ متر). الأرقام تقديرية ومش مسح هندسي للطريق.</p>
+        </div>
+      </section>
+
+      <section id="feed" class="section">
+        <div class="section-head">
+          <div><span class="kicker">الخصوصية</span><h2>بنسجّل المطب… مش إنت.</h2></div>
+        </div>
+        <div class="card privacy-card">
+          <p>الموبايل بيبعت <strong>نقطة المطب فقط</strong> (إحداثيات + شدة + وقت). مش بنخزّن مسار الرحلة، مش بنربط البلاغ بأي حساب، ومفيش IP أو User-Agent في قاعدة البيانات.</p>
+          <p>الحركة (الـaccelerometer) والـGPS بيشتغلوا في المتصفح وقت الرحلة بس. أول ما تدوس «اقفل الرحلة»، كل حاجة بتقف.</p>
+          <div class="about-links">
+            <a href="https://github.com/usefmahmud/matbat/blob/main/docs/methodology.md" target="_blank" rel="noopener">المنهجية ↗</a>
+            <a href="https://github.com/usefmahmud/matbat/blob/main/docs/privacy.md" target="_blank" rel="noopener">الخصوصية ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="section">
+        <div class="section-head">
+          <div><span class="kicker">إزاي بيشتغل</span><h2>حساس في جيبك، وخريطة للكل.</h2></div>
+        </div>
+        <div class="grid three">
+          <article class="card how-card"><span class="num">٠١</span><h3>ابدأ الرحلة</h3><p>الصفحة تقرأ حساس التسارع (accelerometer) والـGPS وتفضل مفتوحة طول المشوار. حط الموبايل ثابت في العربية.</p></article>
+          <article class="card how-card"><span class="num">٠٢</span><h3>اهتزاز غريب = نقطة</h3><p>أول ما قوة التسارع تطلع عن الطبيعي بمقدار معين (مع تهدئة ١.٥ ثانية بين البلاغات)، بنسجّل النقطة ونصنّفها خفيف/متوسط/جامد.</p></article>
+          <article class="card how-card"><span class="num">٠٣</span><h3>الخريطة تتعبّى</h3><p>البلاغات المتكررة في نفس المكان بتتجمع في نقطة أكبر — عشان كده كل ما الناس تستخدمه أكتر، الخريطة تبقى أصدق.</p></article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <span>مطبات — مشروع مفتوح المصدر · <span id="year"></span></span>
+      <span>الأمان أولًا · متستخدمش الموبايل وإنت بتسوّق</span>
+    </div>
+  </footer>
+
+  <!-- Trip modal -->
+  <div class="modal" id="tripModal" hidden>
+    <div class="modal-backdrop" data-close-trip></div>
+    <div class="modal-card trip-modal-card" role="dialog" aria-modal="true" aria-labelledby="tripTitle">
+      <button class="modal-close" type="button" aria-label="إغلاق" data-close-trip>×</button>
+
+      <div id="tripIntro" class="modal-state">
+        <span class="kicker">قبل ما تبدأ</span>
+        <h2 id="tripTitle">هنسجّل رحلة من غير ما نتتبّعك.</h2>
+        <ul class="check-list">
+          <li><span>١</span> المتصفح هيطلب إذن الحركة والموقع.</li>
+          <li><span>٢</span> سيب الموبايل ثابت في العربية، والشاشة مفتوحة.</li>
+          <li><span>٣</span> الاهتزاز بيتحوّل لنقاط على الخريطة — من غير تسجيل صوت أو فيديو.</li>
+        </ul>
+        <p class="modal-warn">⚠️ الأمان أولًا: ما تستخدمش الموبايل وإنت بتسوّق.</p>
+        <button class="btn primary wide" id="tripAllowBtn" type="button">اسمح وابدأ التسجيل</button>
+        <button class="link-btn" id="tripManualInstead" type="button">مش هسوق؟ سجّل يدويًا</button>
+      </div>
+
+      <div id="tripRunning" class="modal-state" hidden>
+        <div class="live-trip-head">
+          <span class="live-trip-tag"><i></i> الرحلة شغالة</span>
+          <span id="tripTimer">٠٠:٠٠</span>
+        </div>
+        <div class="live-trip-grid">
+          <div><small>السرعة</small><strong id="liveSpeed">—</strong><span>كم/س</span></div>
+          <div><small>دقة GPS</small><strong id="liveAcc">—</strong><span>متر</span></div>
+          <div><small>بلاغات</small><strong id="liveCount">٠</strong><span>نقطة</span></div>
+        </div>
+        <div class="trip-meter big" id="liveMeter" aria-hidden="true">
+          <span style="--h:18%"></span><span style="--h:32%"></span><span style="--h:24%"></span><span style="--h:58%"></span><span style="--h:30%"></span><span style="--h:44%"></span><span style="--h:22%"></span><span style="--h:66%"></span><span style="--h:36%"></span><span style="--h:50%"></span><span style="--h:28%"></span><span style="--h:40%"></span><span style="--h:34%"></span><span style="--h:52%"></span>
+        </div>
+        <div class="hit-flash" id="hitFlash" hidden><span>مطب!</span><b id="hitSeverity">—</b><small id="hitPeak">—</small></div>
+        <p class="live-msg" id="liveMsg">سماعات الرحلة شغالة — كمّل عادي.</p>
+        <button class="btn danger wide" id="tripEndBtn" type="button">اقفل الرحلة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual report modal -->
+  <div class="modal" id="manualModal" hidden>
+    <div class="modal-backdrop" data-close-manual></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+      <button class="modal-close" type="button" aria-label="إغلاق" data-close-manual>×</button>
+      <span class="kicker">بلاغ يدوي</span>
+      <h2 id="manualTitle">سجّل المطب ده.</h2>
+      <p class="modal-lede">اختار المكان على الخريطة، بعدين حدد شدة المطب.</p>
+      <form id="manualForm" class="probe-form">
+        <div class="field">
+          <label>المكان</label>
+          <div class="coord-box" id="manualCoord">اضغط على الخريطة الأول</div>
+        </div>
+        <div class="field">
+          <label>شدة المطب</label>
+          <div class="sev-options" role="radiogroup" aria-label="شدة المطب">
+            <label><input type="radio" name="sev" value="low"><span>خفيف</span></label>
+            <label><input type="radio" name="sev" value="medium" checked><span>متوسط</span></label>
+            <label><input type="radio" name="sev" value="high"><span>جامد</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="manualNote">ملاحظة (اختياري)</label>
+          <input id="manualNote" type="text" maxlength="200" placeholder="مثال: بعد الكوبري، في الحارة اليمين">
+        </div>
+        <button class="btn primary wide" type="submit" id="manualSubmit" disabled>احفظ البلاغ</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
